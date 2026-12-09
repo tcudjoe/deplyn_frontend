@@ -29,7 +29,7 @@ jobs:
           GITLEAKS_ENABLE_COMMENTS: 'true'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Run tests & Generate LCOV Report
         run: npx --no-install ng test --watch=false --coverage --coverage-reporters=lcov
