@@ -1,8 +1,7 @@
-import {NgModule} from '@angular/core';
+import { NgModule } from '@angular/core';
 
 @NgModule({
   declarations: [],
   imports: [],
 })
-export class CommonModule {
-}
+export class CommonModule {}
