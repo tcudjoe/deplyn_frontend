@@ -1,59 +1,44 @@
-# DeplynFrontend
+# Deplyn Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+This repository contains the Angular web application for Deplyn. It runs in the browser and will provide the user interface for the separate Deplyn API. The current frontend runs locally on its own. API integration is still pending.
 
-## Development server
+## Prerequisites
 
-To start a local development server, run:
+- Node.js 24.15.0, the version used in GitHub Actions. Run `node --version` to check your active version.
+- npm 11.8.0, the version declared in `package.json`.
+- Angular CLI 22.3.x, installed with the other dependencies by `npm ci`.
 
-```bash
-ng serve
-```
+## Run locally
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+From the repository root, run:
 
 ```bash
-ng generate component component-name
+npm ci
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Open [http://localhost:4200](http://localhost:4200). Angular reloads the page when source files change. The current local frontend runs without a backend, a database, or environment variables.
+
+## Configuration and tests
+
+Check formatting, run unit tests, and build for production.
 
 ```bash
-ng generate --help
+npx --no-install prettier --check "src/**/*.{ts,html,css}"
+npx --no-install ng test --watch=false --coverage --coverage-reporters=lcov
+npm run build -- --configuration production
 ```
 
-## Building
+- Angular runs unit tests with Vitest and writes the LCOV report to `coverage/Deplyn-Frontend/lcov.info`.
+- The production build writes its output to `dist/`.
+- CI also invokes `ng lint`. Angular ESLint and the Angular `lint` target still need to be configured.
 
-To build the project run:
+## CI, releases, and deployment
 
-```bash
-ng build
-```
+The [CI workflow](.github/workflows/build.yml) runs on pull requests targeting `develop`. Open the pull request's **Checks** tab to see the result and logs for each step. CI scans for leaked secrets with Gitleaks, checks formatting and linting, runs tests with coverage, builds Angular, and runs the Sonar scan. A failing unit test fails the build job.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Set up a separate SonarQube Cloud project for the frontend. Check that the organization and project keys match [sonar-project.properties](sonar-project.properties). Use CI-based analysis and disable **Automatic Analysis** if it is enabled. In the frontend repository, add a token with analysis permissions as `SONAR_TOKEN` under **Settings → Secrets and variables → Actions**.
 
-## Running unit tests
+Gitleaks uses the built-in `GITHUB_TOKEN`. The workflow requests write access to post findings as PR comments. GitHub may restrict this permission and withhold repository secrets for pull requests from forks.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+The Release Please and deployment workflows are disabled. The active workflow builds and checks the frontend in GitHub Actions. Deployment to the shared development environment over HTTPS will follow later.
