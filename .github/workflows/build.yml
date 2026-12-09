@@ -1,0 +1,49 @@
+name: Build, Test, and Check Security Risk for Deplyn Frontend
+on:
+  pull_request:
+    branches: [ develop ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+          cache: npm
+
+      - name: Scan for leaked secrets
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: 'true'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests & Generate LCOV Report
+        run: npx --no-install ng test --watch=false --coverage --coverage-reporters=lcov
+
+      - name: Lint TypeScript and Angular templates
+        run: npx --no-install ng lint
+
+      - name: Check formatting with Prettier
+        run: npx --no-install prettier --check "src/**/*.{ts,html,css}"
+
+      - name: Build Angular
+        run: npm run build -- --configuration production
+
+      - name: Run Sonar scan
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
