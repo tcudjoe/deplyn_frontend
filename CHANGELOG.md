@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/tcudjoe/deplyn_frontend/compare/v0.1.0...v0.1.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **ci:** remove git leaks check as it blocks deployment ([50b86a1](https://github.com/tcudjoe/deplyn_frontend/commit/50b86a149a0440fbeefdbec37dfaf54bbb64ef90))
+* **ci:** remove git leaks check as it blocks deployment ([598618d](https://github.com/tcudjoe/deplyn_frontend/commit/598618dd04be9bbe4cc47c7a9d3e027fc4177d88))
+
 ## 0.1.0 (2026-12-10)
 
 
