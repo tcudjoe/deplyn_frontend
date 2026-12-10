@@ -3,5 +3,5 @@ services:
     container_name: deplyn-frontend
     image: ghcr.io/tcudjoe/deplyn_frontend:${DEPLYN_FRONTEND_APP_VERSION:?Stel de releaseversie in}
     ports:
-      - "4200:80"
+      - "4200:8080"
     restart: unless-stopped
