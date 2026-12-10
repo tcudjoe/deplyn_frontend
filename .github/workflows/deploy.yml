@@ -1,4 +1,130 @@
-#name: Publish and Deploy Deplyn Frontend Image
-#on:
-#
-#jobs:
+name: Publish and Deploy Deplyn Frontend Image
+on:
+  release:
+    types: [ published ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      version: ${{ steps.version.outputs.value }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v2
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Set up Node
+        uses: actions/setup-node@v7.2.0
+        with:
+          distribution: 'node'
+          node-version: '24.15.0'
+          cache: 'npm'
+
+      - name: Scan for leaked secrets
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: 'true'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Run tests & Generate LCOV Report
+        run: npx --no-install ng test --watch=false
+
+      - name: Build Angular
+        run: npm run build -- --configuration production
+
+      - name: Get semantic version
+        id: version
+        shell: bash
+        run: |
+          VERSION="${{ github.event.release.tag_name }}"
+          VERSION="${VERSION#v}"
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Build and push image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/deplyn_frontend:${{ steps.version.outputs.value }}
+            ghcr.io/${{ github.repository_owner }}/deplyn_frontend:latest
+          build-args: |
+            DEPLYN_API_APP_VERSION=${{ steps.version.outputs.value }}
+
+
+  deploy-dev:
+    needs: build
+    runs-on:
+      - self-hosted
+      - Linux
+      - X64
+
+    environment: dev
+    env:
+      APP_VERSION: ${{ needs.build.outputs.version }}
+      DEPLOY_HOST: ${{ vars.DEPLYN_FRONTEND_DEPLOY_HOST }}
+      DEPLOY_USER: ${{ vars.DEPLYN_FRONTEND_DEPLOY_USER }}
+      DEPLOY_PATH: ${{ vars.DEPLYN_FRONTEND_DEPLOY_PATH }}
+      SSH_KNOWN_HOSTS: ${{ secrets.DEPLYN_FRONTEND_SSH_KNOWN_HOSTS }}
+      GHCR_USERNAME: ${{ secrets.DEPLYN_FRONTEND_GHCR_USERNAME }}
+      GHCR_TOKEN: ${{ secrets.DEPLYN_FRONTEND_GHCR_READ_TOKEN }}
+    concurrency:
+      group: deplyn-frontend-deploy-dev
+      cancel-in-progress: false
+    steps:
+      - name: Check out release
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Start SSH agent
+        uses: webfactory/ssh-agent@dc588b651fe13675774614f8e6a936a468676387 # v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.DEPLYN_FRONTEND_DEPLOY_KEY }}
+
+      - name: Configure SSH known hosts
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Copy Compose file to homelab
+        run: |
+          scp docker-compose.yml "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/docker-compose.yml"
+
+      - name: Log Docker host in to GHCR
+        run: |
+          printf '%s' "$GHCR_TOKEN" | \
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" \
+          "docker login ghcr.io -u '$GHCR_USERNAME' --password-stdin"
+
+      - name: Deploy Deplyn-Frontend to dev
+        run: |
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" "
+            set -e
+            cd '$DEPLOY_PATH'
+
+            DEPLYN_FRONTEND_APP_VERSION='$APP_VERSION' docker compose pull
+            DEPLYN_FRONTEND_APP_VERSION='$APP_VERSION' docker compose up -d
+
+            docker compose ps
+          "
