@@ -245,6 +245,19 @@
       </svg>
       <h1>Hello, {{ title() }}</h1>
       <p>Congratulations! Your app is running. 🎉</p>
+      @if (auth.isAuthenticated) {
+        <button type="button" (click)="auth.logout()">Sign out</button>
+      } @else {
+        <button type="button" (click)="auth.login()">Sign in</button>
+      }
+      @if (currentUser(); as user) {
+        <p>Welcome, {{ user.displayName || 'Deplyn user' }}.</p>
+      }
+
+      @if (profileError(); as message) {
+        <p role="alert">{{ message }}</p>
+      }
+
     </div>
     <div class="divider" role="separator" aria-label="Divider"></div>
     <div class="right-side">
