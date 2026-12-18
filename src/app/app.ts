@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import {Component, inject, OnInit, signal} from '@angular/core';
 import { AuthService, CurrentUser } from './auth/services/auth-service';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -12,8 +12,7 @@ export class App implements OnInit {
   protected readonly title = signal('Deplyn-Frontend');
   protected readonly currentUser = signal<CurrentUser | null>(null);
   protected readonly profileError = signal<string | null>(null);
-
-  constructor(protected readonly auth: AuthService) {}
+  private auth = inject(AuthService);
 
   ngOnInit(): void {
     if (!this.auth.isAuthenticated) {
