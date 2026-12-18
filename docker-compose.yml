@@ -5,3 +5,5 @@ services:
     ports:
       - "4200:8080"
     restart: unless-stopped
+    volumes:
+      - ./config.json:/usr/share/nginx/html/config.json:ro

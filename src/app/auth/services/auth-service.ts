@@ -1,13 +1,7 @@
 import { Service, inject } from '@angular/core';
-import Keycloak from 'keycloak-js';
-import {HttpClient} from '@angular/common/http';
-import {throwError} from 'rxjs';
-
-export const keycloak = new Keycloak({
-  url: 'http://localhost:8180',
-  realm: 'deplyn-dev',
-  clientId: 'deplyn-frontend',
-});
+import { HttpClient } from '@angular/common/http';
+import { throwError } from 'rxjs';
+import { keycloak } from '../keycloak';
 
 export interface CurrentUser {
   id: string;
@@ -19,23 +13,23 @@ export class AuthService {
   private readonly http = inject(HttpClient);
 
   get isAuthenticated(): boolean {
-    return keycloak.authenticated === true;
+    return keycloak?.authenticated === true;
   }
 
-  login(): Promise<void> {
-    return keycloak.login({
-      redirectUri: 'http://localhost:4200/auth/callback',
+  async login(): Promise<void> {
+    return keycloak?.login({
+      redirectUri: `${window.location.origin}/auth/callback`,
     });
   }
 
-  logout(): Promise<void> {
-    return keycloak.logout({
-      redirectUri: 'http://localhost:4200/',
+  async logout(): Promise<void> {
+    return keycloak?.logout({
+      redirectUri: `${window.location.origin}/`,
     });
   }
 
   getMe() {
-    const token = keycloak.token;
+    const token = keycloak?.token;
 
     if (!token) {
       return throwError(() => new Error('You must sign in first.'));
@@ -45,5 +39,4 @@ export class AuthService {
       headers: { Authorization: `Bearer ${token}` },
     });
   }
-
 }

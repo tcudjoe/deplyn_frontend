@@ -1,12 +1,7 @@
-import {platformBrowser} from '@angular/platform-browser';
-import {AppModule} from './app/app-module';
-import {keycloak} from './app/auth/services/auth-service';
+import { platformBrowser } from '@angular/platform-browser';
+import { AppModule } from './app/app-module';
+import { initialiseKeycloak } from './app/auth/keycloak';
 
-keycloak
-  .init({
-    onLoad: 'check-sso',
-    pkceMethod: 'S256',
-    redirectUri: 'http://localhost:4200/auth/callback',
-  })
+initialiseKeycloak()
   .then(() => platformBrowser().bootstrapModule(AppModule))
-  .catch(() => console.error('Could not initialize authentication.'));
+  .catch((err) => console.error(err));

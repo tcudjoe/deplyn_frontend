@@ -1,6 +1,6 @@
-import {Component, OnInit, signal} from '@angular/core';
-import {AuthService, CurrentUser} from './auth/services/auth-service';
-import {HttpErrorResponse} from '@angular/common/http';
+import { Component, OnInit, signal } from '@angular/core';
+import { AuthService, CurrentUser } from './auth/services/auth-service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-root',
@@ -8,7 +8,7 @@ import {HttpErrorResponse} from '@angular/common/http';
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
-export class App implements OnInit{
+export class App implements OnInit {
   protected readonly title = signal('Deplyn-Frontend');
   protected readonly currentUser = signal<CurrentUser | null>(null);
   protected readonly profileError = signal<string | null>(null);
