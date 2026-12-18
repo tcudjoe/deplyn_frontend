@@ -1,4 +1,4 @@
-import {Component, inject, OnInit, signal} from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { AuthService, CurrentUser } from './auth/services/auth-service';
 import { HttpErrorResponse } from '@angular/common/http';
 
