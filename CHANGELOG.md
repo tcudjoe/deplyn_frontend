@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/tcudjoe/deplyn_frontend/compare/v0.1.1...v0.2.0) (2026-12-19)
+
+
+### Features
+
+* **authentication:** establish initial auth flow (DEP-28) ([e1220db](https://github.com/tcudjoe/deplyn_frontend/commit/e1220db6834201408439c1e22d06eff2af9b191c))
+
 ## [0.1.1](https://github.com/tcudjoe/deplyn_frontend/compare/v0.1.0...v0.1.1) (2026-12-10)
 
 
