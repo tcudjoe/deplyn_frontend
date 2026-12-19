@@ -74,7 +74,7 @@ jobs:
       SSH_KNOWN_HOSTS: ${{ secrets.DEPLYN_FRONTEND_SSH_KNOWN_HOSTS }}
       GHCR_USERNAME: ${{ secrets.DEPLYN_FRONTEND_GHCR_USERNAME }}
       GHCR_TOKEN: ${{ secrets.DEPLYN_FRONTEND_GHCR_READ_TOKEN }}
-      KEYCLOAK_URL: ${{ vars.DEPLYN_KEYCLOAK_URL }}
+      KEYCLOAK_URL: ${{ vars.DEPLYN_KEYCLOAK_DEV_URL }}
     concurrency:
       group: deplyn-frontend-deploy-dev
       cancel-in-progress: false
