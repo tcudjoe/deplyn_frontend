@@ -154,9 +154,11 @@
   .pill-group .pill:nth-child(6n + 1) {
     --pill-accent: var(--bright-blue);
   }
+
   .pill-group .pill:nth-child(6n + 2) {
     --pill-accent: var(--electric-violet);
   }
+
   .pill-group .pill:nth-child(6n + 3) {
     --pill-accent: var(--french-violet);
   }
@@ -240,11 +242,25 @@
             <stop offset=".526" stop-color="#CC26D5" />
             <stop offset="1" stop-color="#7702FF" />
           </linearGradient>
-          <clipPath id="a"><path fill="#fff" d="M0 0h982v239H0z" /></clipPath>
+          <clipPath id="a">
+            <path fill="#fff" d="M0 0h982v239H0z" />
+          </clipPath>
         </defs>
       </svg>
       <h1>Hello, {{ title() }}</h1>
       <p>Congratulations! Your app is running. 🎉</p>
+      @if (auth.isAuthenticated) {
+        <button type="button" (click)="auth.logout()">Sign out</button>
+      } @else {
+        <button type="button" (click)="auth.login()">Sign in</button>
+      }
+      @if (currentUser(); as user) {
+        <p>Welcome, {{ user.displayName || 'Deplyn user' }}.</p>
+      }
+
+      @if (profileError(); as message) {
+        <p role="alert">{{ message }}</p>
+      }
     </div>
     <div class="divider" role="separator" aria-label="Divider"></div>
     <div class="right-side">

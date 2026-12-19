@@ -68,7 +68,8 @@
               "buildTarget": "Deplyn-Frontend:build:production"
             },
             "development": {
-              "buildTarget": "Deplyn-Frontend:build:development"
+              "buildTarget": "Deplyn-Frontend:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

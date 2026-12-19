@@ -74,6 +74,7 @@ jobs:
       SSH_KNOWN_HOSTS: ${{ secrets.DEPLYN_FRONTEND_SSH_KNOWN_HOSTS }}
       GHCR_USERNAME: ${{ secrets.DEPLYN_FRONTEND_GHCR_USERNAME }}
       GHCR_TOKEN: ${{ secrets.DEPLYN_FRONTEND_GHCR_READ_TOKEN }}
+      KEYCLOAK_URL: ${{ vars.DEPLYN_KEYCLOAK_DEV_URL }}
     concurrency:
       group: deplyn-frontend-deploy-dev
       cancel-in-progress: false
@@ -82,6 +83,12 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.event.release.tag_name }}
+
+      - name: Generate frontend config for dev
+        run: |
+          : "${KEYCLOAK_URL:?Set DEPLYN_KEYCLOAK_URL for dev}"
+          jq --arg url "$KEYCLOAK_URL" '.keycloakUrl = $url' \
+          public/config.json > config.json
 
       - name: Start SSH agent
         uses: webfactory/ssh-agent@dc588b651fe13675774614f8e6a936a468676387 # v0.9.0
@@ -97,7 +104,7 @@ jobs:
 
       - name: Copy Compose file to homelab
         run: |
-          scp docker-compose.yml "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/docker-compose.yml"
+          scp docker-compose.yml config.json "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
 
       - name: Log Docker host in to GHCR
         run: |
